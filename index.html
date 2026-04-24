@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Selo'dan Mesaj</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, sans-serif;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+    position:relative;
+}
+
+/* Kalp animasyonları - daha smooth ve gelişmiş */
+.heart{
+    position:absolute;
+    color:rgba(255,255,255,0.7);
+    font-size:20px;
+    animation: floatHeart ease-in-out infinite;
+    transform-origin: center;
+}
+
+@keyframes floatHeart{
+    0%{
+        transform:translateY(100vh) scale(0.5) rotate(0deg);
+        opacity:0;
+    }
+    25%{
+        opacity:0.8;
+        transform:translateY(75vh) scale(0.8) rotate(10deg);
+    }
+    50%{
+        opacity:1;
+        transform:translateY(50vh) scale(1) rotate(0deg);
+    }
+    75%{
+        opacity:0.8;
+        transform:translateY(25vh) scale(1.2) rotate(-10deg);
+    }
+    100%{
+        transform:translateY(-10vh) scale(1.5) rotate(0deg);
+        opacity:0;
+    }
+}
+
+.container{
+    width:90%;
+    max-width:400px;
+    padding:30px 20px;
+    text-align:center;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius:25px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.2);
+    z-index:10;
+    animation: fadeInUp 1.5s ease-out;
+}
+
+@keyframes fadeInUp{
+    0%{
+        opacity:0;
+        transform:translateY(50px);
+    }
+    100%{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+h1{
+    color:white;
+    font-size:28px;
+    margin-bottom:35px;
+    animation: textGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes textGlow{
+    0%{
+        text-shadow: 0 0 5px rgba(255,255,255,0.5);
+    }
+    100%{
+        text-shadow: 0 0 20px rgba(255,255,255,1), 0 0 30px rgba(255,255,255,0.8);
+    }
+}
+
+.buttons{
+    position:relative;
+    height:120px;
+}
+
+button{
+    border:none;
+    padding:15px 22px;
+    font-size:18px;
+    border-radius:18px;
+    cursor:pointer;
+    transition:all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position:absolute;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+#yesBtn{
+    left:20px;
+    background:#4CAF50;
+    color:white;
+}
+
+#yesBtn:hover{
+    background:#45a049;
+    transform:scale(1.05);
+    box-shadow: 0 6px 20px rgba(76,175,80,0.4);
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse{
+    0%{
+        box-shadow: 0 6px 20px rgba(76,175,80,0.4);
+    }
+    50%{
+        box-shadow: 0 6px 30px rgba(76,175,80,0.8);
+    }
+    100%{
+        box-shadow: 0 6px 20px rgba(76,175,80,0.4);
+    }
+}
+
+#noBtn{
+    right:20px;
+    background:#ff4d4d;
+    color:white;
+}
+
+#noBtn:hover{
+    background:#ff3333;
+    transform:scale(1.05);
+    box-shadow: 0 6px 20px rgba(255,77,77,0.4);
+}
+
+/* Hayır butonu gelişmiş efektler */
+.noBtnEscape{
+    animation: escapeEffect 0.5s ease-out;
+}
+
+@keyframes escapeEffect{
+    0%{
+        transform:scale(1);
+    }
+    50%{
+        transform:scale(1.2) rotate(10deg);
+    }
+    100%{
+        transform:scale(1) rotate(0deg);
+    }
+}
+
+.noBtnShrink{
+    animation: shrinkEffect 0.3s ease-in-out;
+}
+
+@keyframes shrinkEffect{
+    0%{
+        transform:scale(1);
+    }
+    50%{
+        transform:scale(0.8);
+    }
+    100%{
+        transform:scale(1);
+    }
+}
+
+.result{
+    margin-top:25px;
+    color:white;
+    font-size:22px;
+    font-weight:bold;
+    line-height:1.6;
+    animation: fadeIn 1s ease-out;
+}
+
+#heartPos{
+    opacity:0;
+    font-size:24px;
+    animation: heartFadeIn 4s ease-in-out 1s forwards;
+    display:inline-block;
+}
+
+@keyframes heartFadeIn{
+    0%{
+        opacity:0;
+        transform:scale(0.5);
+    }
+    100%{
+        opacity:0.4;
+        transform:scale(1);
+    }
+}
+
+#fadeOut{
+    animation: fadeOutText 3s ease-in-out 3s forwards;
+}
+
+@keyframes fadeOutText{
+    0%{
+        opacity:1;
+    }
+    100%{
+        opacity:0;
+    }
+}
+
+.no-message{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%, -50%);
+    color:#ff4d4d;
+    font-size:24px;
+    font-weight:bold;
+    text-shadow: 0 0 10px rgba(255,77,77,0.8);
+    opacity:0;
+    animation: messageFade 2s ease-out forwards;
+    z-index:15;
+}
+
+@keyframes messageFade{
+    0%{
+        opacity:0;
+        transform:translate(-50%, -50%) scale(0.5);
+    }
+    50%{
+        opacity:1;
+        transform:translate(-50%, -50%) scale(1.2);
+    }
+    100%{
+        opacity:0;
+        transform:translate(-50%, -50%) scale(1);
+    }
+}
+
+@keyframes fadeIn{
+    0%{
+        opacity:0;
+    }
+    100%{
+        opacity:1;
+    }
+}
+
+/* ekran yanıp sönme - daha smooth */
+.flash-red{
+    animation:redFlash 0.6s ease-in-out;
+}
+
+@keyframes redFlash{
+    0%{ background: linear-gradient(135deg, #ffdde1, #ee9ca7); }
+    50%{ background: linear-gradient(135deg, #ff4d4d, #ff6666); }
+    100%{ background: linear-gradient(135deg, #ffdde1, #ee9ca7); }
+}
+
+/* başarı efekti - gelişmiş */
+.success-bg{
+    animation:successTransition 3s ease-in-out forwards;
+}
+
+@keyframes successTransition{
+    0%{ background: linear-gradient(135deg, #ffdde1, #ee9ca7); }
+    50%{ background: linear-gradient(135deg, #4CAF50, #66bb6a); }
+    100%{ background: linear-gradient(135deg, #ff9acb, #ffb3d9); }
+}
+
+/* Konfeti efekti için */
+.confetti{
+    position:absolute;
+    width:10px;
+    height:10px;
+    background-color: #ffd700;
+    animation: fall 3s linear infinite;
+    z-index:5;
+}
+
+/* Yıldız efekti */
+.star{
+    position:absolute;
+    color:#ffd700;
+    font-size:24px;
+    animation: sparkle 2s ease-out infinite;
+    z-index:5;
+}
+
+@keyframes sparkle{
+    0%{
+        transform:scale(0) rotate(0deg);
+        opacity:0;
+    }
+    50%{
+        transform:scale(1) rotate(180deg);
+        opacity:1;
+    }
+    100%{
+        transform:scale(0) rotate(360deg);
+        opacity:0;
+    }
+}
+
+@keyframes fall{
+    0%{
+        transform:translateY(-10vh) rotate(0deg);
+        opacity:1;
+    }
+    100%{
+        transform:translateY(100vh) rotate(360deg);
+        opacity:0;
+    }
+}
+
+/* Sayfa titreşimi efekti */
+@keyframes shake{
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* Bounce efekti */
+@keyframes bounce{
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+/* Mobil uyumluluk */
+@media (max-width: 600px) {
+    h1 {
+        font-size: 24px;
+        margin-bottom: 25px;
+    }
+    button {
+        font-size: 16px;
+        padding: 12px 18px;
+        border-radius: 15px;
+    }
+    .container {
+        padding: 20px 15px;
+        max-width: 90%;
+    }
+    .buttons {
+        height: 100px;
+    }
+    .result {
+        font-size: 18px;
+    }
+    .no-message {
+        font-size: 20px;
+    }
+    .heart {
+        font-size: 16px;
+    }
+    .star {
+        font-size: 20px;
+    }
+    #heartPos {
+        font-size: 20px;
+    }
+}
+
+/* Bounce efekti */
+@keyframes bounce{
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Çok güzelsin ❤️</h1>
+
+    <div class="buttons">
+        <button id="yesBtn">Katılıyorum</button>
+        <button id="noBtn">Hayır</button>
+    </div>
+
+    <div class="result" id="result"></div>
+</div>
+
+<div id="noMessage" class="no-message"></div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const result = document.getElementById("result");
+const noMessage = document.getElementById("noMessage");
+
+const noMessages = [
+    "Hayır diyemezsin! 😢",
+    "Lütfen evet de! ❤️",
+    "Bir daha düşün! 💕",
+    "Hayır kabul etmiyorum! 😤",
+    "Evet'e tıkla, mutlu olursun! 😊",
+    "Kaçamazsın benden! 😂",
+    "Seni seviyorum, evet de! 💖",
+    "Hayır mı? Gerçekten mi? 😏",
+    "Evet desene, aşkım! 💑",
+    "Hayır butonu kaçıyor! 🏃‍♂️",
+    "Beni reddetme! 😭"
+];
+
+function createHeart(){
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "❤️";
+
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+    heart.style.animationDuration = (Math.random() * 3 + 3) + "s"; // Daha hızlı ve değişken
+
+    document.body.appendChild(heart);
+
+    setTimeout(()=>{
+        heart.remove();
+    },6000); // Daha kısa süre
+}
+
+setInterval(createHeart, 300); // Daha sık kalp
+
+/* Hayır butonu kaçış - gelişmiş */
+function moveNoButton(){
+    const maxX = window.innerWidth - 120;
+    const maxY = window.innerHeight - 80;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    // Rastgele boyut değiştir - daha küçük
+    const scale = 0.5 + Math.random() * 0.5; // 0.5 - 1.0 arası
+    const rotation = Math.random() * 360 - 180; // -180 to 180 deg
+    noBtn.style.transform = `scale(${scale}) rotate(${rotation}deg)`;
+
+    // Rastgele şekil değiştir
+    const borderRadius = Math.random() * 50; // 0-50px
+    noBtn.style.borderRadius = borderRadius + "px";
+
+    // Rastgele renk değiştir
+    const colors = ['#ff4d4d', '#ff6666', '#ff8080', '#ff9999', '#ffb3b3', '#ffcccc', '#ffdddd'];
+    noBtn.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+    noBtn.style.transition = "all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55)"; // Daha hızlı
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+
+    // Animasyon ekle
+    noBtn.classList.add("noBtnEscape");
+    setTimeout(() => noBtn.classList.remove("noBtnEscape"), 300);
+
+    // Ekran yanıp sönme - daha hızlı
+    document.body.classList.add("flash-red");
+    setTimeout(()=>{
+        document.body.classList.remove("flash-red");
+    },500);
+
+    // Rastgele mesaj göster - daha uzun
+    const randomMsg = noMessages[Math.floor(Math.random() * noMessages.length)];
+    noMessage.innerHTML = randomMsg;
+    noMessage.style.display = "block";
+    setTimeout(() => {
+        noMessage.style.display = "none";
+    }, 2500); // Daha uzun göster
+
+    // Ekstra efekt: Küçük kalp yağmuru hayır için
+    for(let i=0;i<5;i++){
+        setTimeout(createHeart, i*100);
+    }
+}
+
+noBtn.addEventListener("mouseenter", moveNoButton);
+noBtn.addEventListener("click", moveNoButton);
+noBtn.addEventListener("touchstart", moveNoButton);
+
+/* Konfeti efekti */
+function createConfetti(){
+    const confetti = document.createElement("div");
+    confetti.classList.add("confetti");
+
+    confetti.style.left = Math.random() * 100 + "vw";
+    confetti.style.animationDuration = (Math.random() * 2 + 2) + "s";
+    confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 100%, 50%)`; // Rastgele renk
+
+    document.body.appendChild(confetti);
+
+    setTimeout(()=>{
+        confetti.remove();
+    },3000);
+}
+
+/* Yıldız efekti */
+function createStar(){
+    const star = document.createElement("div");
+    star.classList.add("star");
+    star.innerHTML = "⭐";
+
+    star.style.left = Math.random() * 100 + "vw";
+    star.style.top = Math.random() * 50 + "vh"; // Üst yarıda
+    star.style.animationDuration = (Math.random() * 1 + 1) + "s";
+
+    document.body.appendChild(star);
+
+    setTimeout(()=>{
+        star.remove();
+    },2000);
+}
+
+/* Katılıyorum butonu - gelişmiş parti modu */
+yesBtn.addEventListener("click", ()=>{
+    // Başarı arka planı
+    document.body.classList.add("success-bg");
+
+    // Başarı mesajı
+    result.innerHTML = "Haklı olduğumu biliyodum Defney <span id='fadeOut'>Çünkü Ben</span><span id='heartPos'>💖</span> Selo";
+
+    // Kalp yağmuru
+    for(let i=0;i<50;i++){
+        setTimeout(createHeart, i*30);
+    }
+
+    // Konfeti yağmuru
+    for(let i=0;i<40;i++){
+        setTimeout(createConfetti, i*40);
+    }
+
+    // Yıldız yağmuru
+    for(let i=0;i<20;i++){
+        setTimeout(createStar, i*100);
+    }
+
+    // Sayfa titreşimi
+    document.body.style.animation = "shake 0.5s ease-in-out";
+    setTimeout(() => {
+        document.body.style.animation = "";
+    }, 500);
+
+    // Butonları gizle ve parti devam etsin
+    setTimeout(() => {
+        document.querySelector('.buttons').style.display = 'none';
+        h1.innerHTML = "Mutlu musun? 😊";
+        h1.style.animation = "bounce 1s infinite";
+    }, 2000);
+
+    // Devam eden efektler
+    setInterval(createHeart, 500);
+    setInterval(createConfetti, 600);
+    setInterval(createStar, 1000);
+});
+</script>
+
+</body>
+</html>
